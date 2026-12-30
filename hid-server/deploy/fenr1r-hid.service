@@ -1,0 +1,20 @@
+# For a USB gadget board. Expects the package in /opt/fenr1r-hid/venv and a
+# token in /etc/fenr1r-hid.token (see the README).
+[Unit]
+Description=Fenr1r HID server
+After=network.target sys-kernel-config.mount
+
+[Service]
+ExecStartPre=/sbin/modprobe libcomposite
+ExecStartPre=/opt/fenr1r-hid/venv/bin/fenr1r-hid gadget up
+ExecStart=/opt/fenr1r-hid/venv/bin/fenr1r-hid serve --transport gadget --host 0.0.0.0 --token-file /etc/fenr1r-hid.token
+ExecStopPost=-/opt/fenr1r-hid/venv/bin/fenr1r-hid release
+ExecStopPost=-/opt/fenr1r-hid/venv/bin/fenr1r-hid gadget down
+Restart=on-failure
+RestartSec=2
+LimitRTPRIO=50
+CPUSchedulingPolicy=rr
+CPUSchedulingPriority=20
+
+[Install]
+WantedBy=multi-user.target

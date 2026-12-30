@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fenr1r-hid"
+version = "1.0.0"
+description = "Game-agnostic raw HID input for Fenr1r"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+fenr1r-hid = "fenr1r_hid.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fenr1r_hid*"]
