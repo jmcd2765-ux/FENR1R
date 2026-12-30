@@ -1,0 +1,5 @@
+# Lets members of the "input" group create virtual HID devices, write to the USB
+# gadget, and read keyboards for the stop key.
+# Note: anyone in this group can type into, and read input from, this machine.
+KERNEL=="uhid", GROUP="input", MODE="0660", OPTIONS+="static_node=uhid"
+KERNEL=="hidg[0-9]*", GROUP="input", MODE="0660"

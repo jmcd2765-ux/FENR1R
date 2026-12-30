@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Fenr1r Game Control</title>
+<style>
+:root { --pine: #14302e; --raised: #1b3d3a; --line: #2f5753; --control: #26504c; --deep: #0f2624; --moon: #f3ecd8; --mist: #a9c4bb; --berry: #f5a840; --stop: #f0697b; --ok: #a8d08d; --warn: #ffd98a; --frost: #a9e6ea; color-scheme: dark; accent-color: var(--berry); }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--pine); color: var(--moon); font: 16px/1.45 'Segoe UI', sans-serif; padding-bottom: 60px; }
+header { position: sticky; top: 0; z-index: 2; background: var(--deep); border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 18px; align-items: center; }
+header div { flex: 1; min-width: 0; }
+h1 { font-size: 1.25rem; letter-spacing: -.01em; }
+h2 { font-size: 1.1875rem; margin-bottom: 4px; }
+main { max-width: 860px; margin: 0 auto; padding: 26px 24px; display: grid; gap: 34px; }
+p, li { max-width: 68ch; }
+.hint { color: var(--mist); font-size: .9375rem; }
+.bad { color: var(--stop); } .good { color: var(--ok); } .warn { color: var(--warn); }
+section > * + * { margin-top: 12px; }
+label { display: block; font-weight: 600; font-size: .9375rem; }
+label small { display: block; font-weight: 400; color: var(--mist); }
+input, select, textarea { font: inherit; color: var(--moon); background: var(--deep); border: 1px solid var(--line); border-radius: 7px; padding: 7px 11px; min-height: 40px; width: 100%; margin-top: 5px; }
+input[type=radio], input[type=checkbox] { width: 18px; min-height: 18px; height: 18px; margin: 2px 0 0; flex: none; }
+textarea { font: .875rem/1.5 'Cascadia Mono', Consolas, monospace; min-height: 300px; resize: vertical; }
+code, kbd { font: .86em 'Cascadia Mono', Consolas, monospace; background: var(--deep); padding: .15em .4em; border-radius: 4px; }
+button { font: inherit; font-weight: 600; color: var(--moon); background: var(--control); border: 0; border-radius: 7px; min-height: 40px; padding: 7px 15px; cursor: pointer; white-space: nowrap; }
+button:hover { background: #306460; } button:disabled { opacity: .5; cursor: default; }
+button.main { background: var(--berry); color: #2a1a02; } button.main:hover { background: #ffbc5e; }
+button.stop { background: var(--stop); color: #2b0810; font-size: 1.0625rem; min-height: 46px; padding-inline: 26px; } button.stop:hover { background: #ff8595; }
+:focus-visible { outline: 2px solid var(--frost); outline-offset: 2px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; } .row > .grow { flex: 1; min-width: 200px; }
+.pick { display: flex; gap: 10px; align-items: flex-start; }
+#box { background: var(--deep); border: 2px dashed var(--line); border-radius: 8px; padding: 16px; min-height: 84px; overflow-wrap: anywhere; } #box:focus { border-color: var(--berry); outline: 0; }
+#log { list-style: none; padding: 0; display: grid; gap: 5px; font-size: .9375rem; max-height: 320px; overflow: auto; }
+#log time { color: var(--mist); font-variant-numeric: tabular-nums; margin-right: 10px; }
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--moon); color: var(--pine); font-weight: 600; padding: 10px 18px; border-radius: 8px; max-width: 90vw; }
+#toast:empty { display: none; }
+[hidden] { display: none !important; }
+</style>
+<header>
+  <div><h1>Fenr1r Game Control</h1><p id="line" class="hint" role="status">Starting</p></div>
+  <button class="stop" id="stop">Stop all input</button>
+</header>
+<main>
+  <section>
+    <h2>Let Fenr1r play</h2>
+    <p id="may"></p>
+    <div class="row" id="allow"><button class="main" data-min="15">15 minutes</button><button data-min="30">30 minutes</button><button data-min="60">1 hour</button><button data-min="120">2 hours</button></div>
+    <p class="hint">Permission ends by itself, and at once if you stop, pause Fenr1r, or press <kbd id="stopkey"></kbd>. Then ask Fenr1r out loud or in its panel: “Fenrir, run forward and jump.”</p>
+  </section>
+
+  <section>
+    <h2>1. Connect to Fenr1r</h2>
+    <p id="linkline"></p>
+    <ol class="hint">
+      <li>In the Fenr1r app, open <b>AI port</b> and make a key that may <b>Speak and post in chat</b>.</li>
+      <li>Paste the key here and press <b>Connect</b>.</li>
+      <li>In Fenr1r, open <b>Brain</b>, switch on <b>My own program</b> (or “My own AI on the AI port”) and move it to the top.</li>
+    </ol>
+    <form class="row" id="keyform"><label class="grow">Key from Fenr1r<input id="fenrir" type="password" autocomplete="off" placeholder="fen_…"></label><button>Connect</button></form>
+  </section>
+
+  <section>
+    <h2>2. The AI that thinks</h2>
+    <p class="hint">Fenr1r's replies now come through this program, so it needs an AI of its own to ask. Pick the one you already use with Fenr1r.</p>
+    <div class="row">
+      <label class="grow">Kind<select id="kind"><option value="ollama">Ollama on this PC</option><option value="openai">LM Studio, or another OpenAI-style server</option></select></label>
+      <label class="grow">Address<input id="url" spellcheck="false"></label>
+    </div>
+    <div class="row">
+      <label class="grow">Model<select id="model"></select></label>
+      <label class="grow" id="aikeyrow">Key, if it needs one<input id="aikey" type="password" autocomplete="off"></label>
+      <button id="models">Look again</button>
+    </div>
+    <p id="aiproblem" class="bad" hidden></p>
+  </section>
+
+  <section>
+    <h2>3. The game</h2>
+    <div class="row"><label class="grow">Open programs<select id="game"></select></label><button id="refresh">Look again</button></div>
+    <p class="hint">Start the game first. Input goes out only while this program is in front. Games with anti-cheat are refused.</p>
+    <label class="pick"><input type="checkbox" id="chat"><span>Viewers may ask for moves too<small>Off: only what you say to Fenr1r counts.</small></span></label>
+  </section>
+
+  <section>
+    <h2>4. How the input is sent</h2>
+    <label class="pick"><input type="radio" name="out" value="windows"><span>Windows input<small>Works right away, for keyboard and mouse. Windows creates the input, so it is not raw HID, and a few games ignore it.</small></span></label>
+    <label class="pick"><input type="radio" name="out" value="driver"><span>Virtual HID driver <span id="hasdriver"></span><small>Raw HID reports to a virtual keyboard and mouse. Needs the free FakerInput driver.</small></span></label>
+    <label class="pick"><input type="radio" name="out" value="board"><span>USB board<small>Raw HID from a real USB device: a Raspberry Pi with the hid-server. Keyboard, mouse and gamepad, for this PC or another one.</small></span></label>
+    <div id="board" hidden>
+      <form class="row" id="boardform"><label class="grow">Address of the board<input id="addr" placeholder="192.168.1.50" spellcheck="false"></label><label class="grow">Token<input id="token" type="password" autocomplete="off"></label><button>Save</button></form>
+      <label class="pick" style="margin-top:12px"><input type="checkbox" id="elsewhere"><span>The board is plugged into another PC<small>Then this program cannot see which window is in front there. Keep the game in front yourself.</small></span></label>
+    </div>
+    <p id="outproblem" class="bad" hidden></p>
+  </section>
+
+  <section>
+    <h2>5. Moves</h2>
+    <p class="hint">Fenr1r can use these and nothing else. One per line: <code>name = key</code>, with a time if it should be held. Examples: <code>jump = Space</code>, <code>sprint = Shift + W 2s</code>, <code>look left = mouse move -400 0 300ms</code>, <code>attack = mouse left</code>.</p>
+    <div class="row"><button data-preset="keys">Keyboard and mouse</button><button data-preset="arrows">Arrow keys</button><button data-preset="pad">Gamepad (USB board)</button></div>
+    <label>Your list<textarea id="moves" spellcheck="false"></textarea></label>
+    <p id="padnote" class="warn" hidden>Some of these are gamepad moves. They need the USB board.</p>
+    <button id="savemoves" class="main">Save moves</button>
+  </section>
+
+  <section>
+    <h2>6. Test</h2>
+    <div class="row"><label class="grow">Move<input id="try" list="names" value="jump"><datalist id="names"></datalist></label><button id="here">Test in the box</button><button id="there">Test in the game in 3 seconds</button></div>
+    <div id="box" tabindex="0">Press “Test in the box”. The keys and mouse movement that arrive appear here.</div>
+  </section>
+
+  <section><h2>What happened</h2><ul id="log"><li class="hint">Nothing yet.</li></ul></section>
+</main>
+<div id="toast" role="alert"></div>
+<script>
+const $ = (id) => document.getElementById(id)
+let v, first = true, timer
+const dirty = new Set() // boxes with changes that are not saved yet
+for (const id of ['moves', 'addr']) $(id).addEventListener('input', () => dirty.add(id))
+const toast = (t) => { $('toast').textContent = t; clearTimeout(timer); timer = setTimeout(() => { $('toast').textContent = '' }, 5000) }
+async function api(path, body) {
+  let r
+  try { r = await fetch('/api/' + path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) } catch { $('line').textContent = 'Game Control is closed.'; $('line').className = 'bad'; return }
+  const j = await r.json().catch(() => ({ error: 'No answer' }))
+  if (!r.ok) { toast(j.error); return }
+  return j
+}
+const save = async (o, said) => { const j = await api('settings', o); if (j) { show(j); toast(said || 'Saved') } else if (v) fields(); return j }
+const option = (value, text, off) => { const o = new Option(text, value); o.disabled = !!off; return o }
+
+function fields() { // only when they changed elsewhere, so typing is never disturbed
+  const c = v.config
+  $('kind').value = c.ai.kind; $('url').value = c.ai.url; $('aikeyrow').hidden = c.ai.kind === 'ollama'
+  $('chat').checked = c.chat; if (!dirty.has('addr')) $('addr').value = c.boardAddr; $('elsewhere').checked = c.elsewhere; if (!dirty.has('moves')) $('moves').value = c.moves
+  for (const r of document.getElementsByName('out')) r.checked = r.value === c.output
+  $('board').hidden = c.output !== 'board'
+  $('fenrir').placeholder = v.has.fenrir ? 'Saved' : 'fen_…'; $('token').placeholder = v.has.board ? 'Saved' : ''; $('aikey').placeholder = v.has.ai ? 'Saved' : ''
+  $('stopkey').textContent = c.stopKey
+  $('names').replaceChildren(...v.moves.map((m) => option(m, m)))
+}
+function show(n) {
+  const changed = !v || JSON.stringify([v.config, v.has]) !== JSON.stringify([n.config, n.has])
+  v = n
+  if (changed) fields()
+  const on = v.until > 0, left = Math.ceil((v.until - Date.now()) / 60000)
+  $('line').className = on ? 'warn' : 'hint'
+  $('line').textContent = on ? (v.now ? 'Doing: ' + v.now : 'Fenr1r may play for ' + left + ' more minute' + (left === 1 ? '' : 's')) : v.link.ok ? 'Connected. Fenr1r may not play yet.' : v.link.text
+  $('may').textContent = on ? (v.may ? 'Allowed, but waiting: ' + v.may + '.' : 'Allowed. Fenr1r can act now.') : v.may ? 'Not now: ' + v.may + '.' : ''
+  $('linkline').textContent = v.link.text + (v.link.ok && v.link.state !== 'running' ? '. Fenr1r is ' + v.link.state : ''); $('linkline').className = v.link.ok ? 'good' : 'warn'
+  $('padnote').hidden = !v.needsPad || v.config.output === 'board'
+  $('outproblem').hidden = !v.outputError; $('outproblem').textContent = v.outputError
+  if (v.log.length) $('log').replaceChildren(...v.log.map((l) => { const li = document.createElement('li'), t = document.createElement('time'); t.textContent = new Date(l.at).toLocaleTimeString(); li.append(t, (l.kind === 'refused' ? 'Refused: ' : l.kind === 'did' ? 'Did: ' : '') + l.text); li.className = { refused: 'bad', did: 'good', info: '' }[l.kind]; return li }))
+}
+async function games() {
+  const j = await api('windows'); if (!j) return
+  const c = v.config, open = j.windows.some((w) => w.Exe.toLowerCase() === c.exe.toLowerCase())
+  $('game').replaceChildren(option('', 'Choose the game'), ...j.windows.map((w) => option(w.Exe, `${w.Title} (${w.Exe})${w.Protected ? ', refused: anti-cheat' : ''}`, w.Protected)))
+  if (c.exe && !open) $('game').append(option(c.exe, `${c.title} (${c.exe}), not open`))
+  $('game').value = [...$('game').options].find((o) => o.value.toLowerCase() === c.exe.toLowerCase())?.value || ''
+  $('hasdriver').textContent = j.driver ? '(installed)' : '(not installed)'; $('hasdriver').className = j.driver ? 'good' : 'warn'
+}
+async function models() {
+  const r = await fetch('/api/models').catch(() => 0); if (!r) return
+  const j = await r.json(), c = v.config.ai
+  $('aiproblem').hidden = r.ok; $('aiproblem').textContent = r.ok ? '' : j.error
+  $('model').replaceChildren(option('', r.ok && j.length ? 'The first one: ' + j[0] : 'Choose a model'), ...(r.ok ? j : []).map((m) => option(m, m)))
+  if (c.name && ![...$('model').options].some((o) => o.value === c.name)) $('model').append(option(c.name, c.name))
+  $('model').value = c.name
+}
+const ai = (o) => ({ ai: { kind: v.config.ai.kind, url: v.config.ai.url, name: v.config.ai.name, ...o } })
+$('stop').onclick = async () => { const j = await api('stop', {}); if (j) { show(j); toast('Stopped. Everything is released.') } }
+$('allow').onclick = async (e) => { const m = e.target.dataset.min; if (m) { const j = await api('allow', { Minutes: +m }); if (j) { show(j); toast('Allowed. Switch to the game.') } } }
+$('keyform').onsubmit = async (e) => { e.preventDefault(); if (await save({ secrets: { fenrir: $('fenrir').value } }, 'Connecting')) $('fenrir').value = '' }
+$('boardform').onsubmit = async (e) => { e.preventDefault(); const o = { boardAddr: $('addr').value.trim() }; if ($('token').value) o.secrets = { board: $('token').value }; if (await save(o)) { $('token').value = ''; dirty.delete('addr') } }
+$('kind').onchange = async () => { const k = $('kind').value; await save(ai({ kind: k, url: k === 'ollama' ? 'http://127.0.0.1:11434' : 'http://127.0.0.1:1234/v1', name: '' })); models() }
+$('url').onchange = async () => { await save(ai({ url: $('url').value.trim() })); models() }
+$('model').onchange = () => save(ai({ name: $('model').value }))
+$('aikey').onchange = async () => { if (await save({ secrets: { ai: $('aikey').value } })) $('aikey').value = ''; models() }
+$('models').onclick = models; $('refresh').onclick = games
+$('game').onchange = () => { const o = $('game').selectedOptions[0]; save({ exe: o.value, title: o.value ? o.textContent.replace(/ \([^()]*\)(, not open)?$/, '') : '' }) }
+$('chat').onchange = () => save({ chat: $('chat').checked })
+$('elsewhere').onchange = () => save({ elsewhere: $('elsewhere').checked })
+for (const r of document.getElementsByName('out')) r.onchange = () => save({ output: r.value })
+for (const b of document.querySelectorAll('[data-preset]')) b.onclick = () => { $('moves').value = v.presets[b.dataset.preset]; dirty.add('moves'); toast('Look it over, then press Save moves') }
+$('savemoves').onclick = async () => { const t = $('moves').value; const j = await api('settings', { moves: t }); if (j) { if ($('moves').value === t) dirty.delete('moves'); show(j); toast('Saved') } }
+
+const box = $('box'); let lines = [], mx = 0, my = 0
+const tell = (t) => { lines = [...lines.slice(-11), t]; box.textContent = lines.join('   ') }
+for (const t of ['keydown', 'keyup']) box.addEventListener(t, (e) => { e.preventDefault(); if (!e.repeat) tell((t === 'keydown' ? '↓' : '↑') + e.code) })
+for (const t of ['mousedown', 'mouseup']) window.addEventListener(t, (e) => { if (listening) { e.preventDefault(); tell((t === 'mousedown' ? '↓' : '↑') + 'mouse ' + ['left', 'middle', 'right', 'back', 'forward'][e.button]) } })
+box.addEventListener('contextmenu', (e) => e.preventDefault())
+let listening = false
+$('here').onclick = async () => {
+  box.focus(); box.scrollIntoView({ block: 'nearest' }); lines = []; mx = my = 0; tell('Listening.')
+  const move = (e) => { mx += e.movementX; my += e.movementY }
+  window.addEventListener('mousemove', move); listening = true
+  const ok = await api('try', { Move: $('try').value, Wait: 1, Here: true })
+  setTimeout(() => { window.removeEventListener('mousemove', move); listening = false; if (ok && (mx || my)) tell(`Mouse moved ${mx}, ${my} pixels`) }, 5000)
+}
+$('there').onclick = async () => { if (await api('try', { Move: $('try').value, Wait: 3, Here: false })) toast('Switch to the game now') }
+
+async function tick() { const j = await api('state'); if (j) { show(j); if (first) { first = false; games(); models() } } setTimeout(tick, document.hidden ? 2000 : 600) }
+tick()
+</script>
+</html>
