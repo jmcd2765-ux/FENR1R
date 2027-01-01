@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/37085124/README.md)
 <p align="center">
   <img src="assets/dire-systems-logo.png" alt="Dire Systems" width="420">
 </p>
