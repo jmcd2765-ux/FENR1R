@@ -1,21 +1,92 @@
-MIT License
+DIRE SYSTEMS PROPRIETARY LICENSE
 
-Copyright (c) 2026 jmcd2765-ux
+Copyright (c) 2026-2027 Jackson Mcdougal doing business as Dire Systems. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Permission requests: info@dire-systems.com
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+
+1. DEFINITIONS
+
+"Software" means everything in this repository or package, including source
+code, compiled code, models, builds, designs, documentation, names, and logos,
+in whole or in part.
+
+"Written Permission" means permission given to you in writing by Dire Systems,
+including by email from info@dire-systems.com.
+
+
+2. NO USE WITHOUT PERMISSION
+
+The Software is private and proprietary. It is not open source. No right to
+use it is granted by this License, by access to the Software, or by its
+appearance in any public place.
+
+Without prior Written Permission, you may not, for any purpose, whether
+commercial, personal, educational, or otherwise:
+
+  a. use, run, install, or deploy the Software;
+  b. copy, download, or store the Software;
+  c. alter, modify, adapt, translate, or create works based on the Software;
+  d. sell, rent, lease, license, sublicense, or otherwise make money from
+     the Software;
+  e. share, publish, upload, or distribute the Software;
+  f. reverse engineer, decompile, or disassemble the Software;
+  g. use the Software to train, test, or improve any AI or machine learning
+     model; or
+  h. use the Software, or the Dire Systems or Fenr1r names or logos, for
+     publicity, advertising, or endorsement.
+
+
+3. HOW TO REQUEST PERMISSION
+
+Email info@dire-systems.com with your name, what you want to use, and how you
+plan to use it. No reply means permission has not been given.
+
+Written Permission covers only the person and the use it describes. It cannot
+be transferred, and Dire Systems may withdraw it at any time unless the Written
+Permission says otherwise.
+
+
+4. OWNERSHIP
+
+Dire Systems keeps all rights, title, and interest in the Software. Any right
+not expressly given in Written Permission is reserved.
+
+
+5. EXCEPTIONS
+
+This License does not limit:
+
+  a. rights that the law gives you and that cannot be waived;
+  b. rights you have under the license of any third-party or open source
+     component included with the Software; or
+  c. the limited rights that a hosting service's terms give its users, such as
+     viewing a public repository on GitHub.
+
+
+6. VIOLATIONS
+
+Any Written Permission ends automatically if you violate this License or the
+terms of that permission. You must then stop all use of the Software and delete
+every copy you have. Dire Systems may pursue any remedy available by law.
+
+
+7. NO WARRANTY
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+IMPLIED, INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, TITLE, AND NONINFRINGEMENT.
+
+
+8. LIMITATION OF LIABILITY
+
+TO THE FULLEST EXTENT THE LAW ALLOWS, DIRE SYSTEMS IS NOT LIABLE FOR ANY CLAIM,
+DAMAGES, OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+
+9. GENERAL
+
+This License is governed by the laws of the State of Texas, USA. If any part
+of it cannot be enforced, the rest stays in effect. If this License conflicts
+with the README or its Use Agreement, this License controls. If it conflicts
+with a Written Permission, the Written Permission controls.
